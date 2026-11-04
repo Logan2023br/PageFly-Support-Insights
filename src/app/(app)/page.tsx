@@ -176,6 +176,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<SearchParams>
           a={repeat}
           view={repView}
           category={typeof sp.rcat === "string" ? sp.rcat : null}
+          plan={typeof sp.rplan === "string" ? sp.rplan : null}
           periodLabel={periodLabel(q.period)}
           hrefFor={(patch) => hrefWith("/", sp, patch)}
           grouping={toGroup}

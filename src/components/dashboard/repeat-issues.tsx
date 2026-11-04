@@ -20,6 +20,7 @@ export function RepeatIssues({
   a,
   view,
   category,
+  plan,
   periodLabel,
   hrefFor,
   grouping,
@@ -27,6 +28,8 @@ export function RepeatIssues({
   a: RepeatAnalysis;
   view: RepeatView | null;
   category: string | null;
+  /** Lọc khách theo plan PageFly (chỉ ở góc nhìn khách). */
+  plan: string | null;
   periodLabel: string;
   hrefFor: (patch: Record<string, string | null>) => string;
   /** Còn bao nhiêu ticket AI chưa gom nhóm. */
@@ -61,7 +64,7 @@ export function RepeatIssues({
 
       <div className="grid gap-3 md:grid-cols-2">
         <BigTile
-          href={hrefFor({ rep: view === "tickets" ? null : "tickets", rcat: null })}
+          href={hrefFor({ rep: view === "tickets" ? null : "tickets", rcat: null, rplan: null })}
           active={view === "tickets"}
           label="Ticket có issue lặp lại"
           value={a.repeatTickets}
@@ -71,7 +74,7 @@ export function RepeatIssues({
           share={a.issueTickets ? a.repeatTickets / a.issueTickets : 0}
         />
         <BigTile
-          href={hrefFor({ rep: view === "stores" ? null : "stores", rcat: null })}
+          href={hrefFor({ rep: view === "stores" ? null : "stores", rcat: null, rplan: null })}
           active={view === "stores"}
           label="Khách gặp issue lặp lại"
           value={a.stores}
@@ -83,7 +86,7 @@ export function RepeatIssues({
       </div>
 
       {view === "tickets" && <TicketsView a={a} activeCat={activeCat} hrefFor={hrefFor} />}
-      {view === "stores" && <StoresView a={a} />}
+      {view === "stores" && <StoresView a={a} category={category} plan={plan} hrefFor={hrefFor} />}
     </section>
   );
 }
@@ -265,29 +268,82 @@ function TicketRow({ x }: { x: TicketIssue }) {
   );
 }
 
-function StoresView({ a }: { a: RepeatAnalysis }) {
+const NO_PLAN = "(chưa rõ)";
+
+function StoresView({ a, category, plan, hrefFor }: { a: RepeatAnalysis; category: string | null; plan: string | null; hrefFor: (patch: Record<string, string | null>) => string }) {
   if (!a.storeList.length) return <Panel className="p-5"><Empty text="Không có khách nào gặp issue lặp lại trong khoảng này." /></Panel>;
   const byPlan = new Map<string, number>();
-  for (const s of a.storeList) byPlan.set(s.plan ?? "(chưa rõ)", (byPlan.get(s.plan ?? "(chưa rõ)") ?? 0) + 1);
+  for (const s of a.storeList) byPlan.set(s.plan ?? NO_PLAN, (byPlan.get(s.plan ?? NO_PLAN) ?? 0) + 1);
   const plans = [...byPlan].sort((x, y) => y[1] - x[1]).map(([key, count]) => ({ key, count, share: count / a.storeList.length }));
   const byCat = a.categories.map((c) => ({ key: c.category, count: c.stores, share: a.stores ? c.stores / a.stores : 0 })).sort((x, y) => y.count - x.count);
+
+  // Bấm một category / plan → lọc ticket và bảng store bên dưới; bấm lại để bỏ lọc.
+  const cat = category && byCat.some((c) => c.key === category) ? category : null;
+  const pl = plan && byPlan.has(plan) ? plan : null;
+  const catOf = new Map(a.issues.map((i) => [i.id, i.category]));
+  const stores = a.storeList.filter((s) => (!cat || s.issues.some((x) => catOf.get(x.id) === cat)) && (!pl || (s.plan ?? NO_PLAN) === pl));
+  const domains = new Set(stores.map((s) => s.domain));
+  const items = (cat || pl)
+    ? a.issues
+        .filter((i) => !cat || i.category === cat)
+        .flatMap((i) => i.items)
+        .filter((x) => x.ticket.store_domain && domains.has(x.ticket.store_domain))
+        .sort((x, y) => (y.ticket.derived.at ?? 0) - (x.ticket.derived.at ?? 0))
+    : [];
+  const filterHref = (patch: Record<string, string | null>) => `${hrefFor({ rep: "stores", ...patch })}#repeat-stores`;
+
   return (
     <Panel className="grid gap-4 p-4 sm:p-5">
       <PanelTitle
         icon={Store}
         title={`${a.stores} khách gặp issue lặp lại`}
-        note={`Store có ít nhất 1 ticket thuộc issue lặp lại. "Gặp lại" = cùng store gặp lại đúng issue đó từ 2 lần trở lên — nên ưu tiên liên hệ chủ động.`}
+        note={`Store có ít nhất 1 ticket thuộc issue lặp lại. "Gặp lại" = cùng store gặp lại đúng issue đó từ 2 lần trở lên — nên ưu tiên liên hệ chủ động. Bấm vào category hoặc plan để xem ticket của nhóm đó.`}
       />
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-[16px] border border-pf-border bg-white/[.02] p-3.5">
           <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-pf-faint">Số store theo category</div>
-          <BarList items={byCat} max={8} />
+          <BarList items={byCat} max={8} active={cat ?? undefined} hrefFor={(key) => filterHref({ rcat: key === cat ? null : key })} />
         </div>
         <div className="rounded-[16px] border border-pf-border bg-white/[.02] p-3.5">
           <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-pf-faint">Số store theo plan PageFly</div>
-          <BarList items={plans} max={8} />
+          <BarList items={plans} max={8} active={pl ?? undefined} hrefFor={(key) => filterHref({ rplan: key === pl ? null : key })} />
         </div>
       </div>
+
+      {(cat || pl) && (
+        <div id="repeat-stores" className="grid scroll-mt-6 gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-[13.5px] font-semibold text-white">
+              {[cat, pl].filter(Boolean).join(" · ")}
+              <span className="ml-2 text-[11.5px] font-normal text-pf-muted">
+                {stores.length} store · {new Set(items.map((x) => x.ticket.id)).size} ticket
+              </span>
+            </h3>
+            <Link href={filterHref({ rcat: null, rplan: null })} className="text-[11.5px] text-pf-primary-hi hover:underline">
+              Bỏ lọc
+            </Link>
+          </div>
+          <div className="pf-scroll max-h-[420px] overflow-auto rounded-[14px] border border-pf-border">
+            <table className="w-full min-w-[640px] border-collapse text-left">
+              <thead className="sticky top-0 z-10 bg-pf-bg-alt">
+                <tr className="text-[10.5px] uppercase tracking-[0.06em] text-pf-faint">
+                  {["Khách contact", "Store", "FL", "Trạng thái issue", "Khách nói", ""].map((h, k) => (
+                    <th key={k} className="px-3 py-2 font-semibold">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((x) => (
+                  <TicketRow key={x.item.key} x={x} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       <div className="pf-scroll max-h-[560px] overflow-auto rounded-[14px] border border-pf-border">
         <table className="w-full min-w-[820px] border-collapse text-left">
           <thead className="sticky top-0 z-10 bg-pf-bg-alt">
@@ -300,7 +356,7 @@ function StoresView({ a }: { a: RepeatAnalysis }) {
             </tr>
           </thead>
           <tbody>
-            {a.storeList.map((s) => (
+            {stores.map((s) => (
               <tr key={s.domain} className="border-b border-pf-border/60 text-[12.5px] last:border-0 hover:bg-pf-card/60">
                 <td className="px-3 py-2.5 align-top">
                   <Link href={`/customers/${encodeURIComponent(s.domain)}`} className="grid gap-0.5 hover:underline">
@@ -319,7 +375,7 @@ function StoresView({ a }: { a: RepeatAnalysis }) {
                 <td className="tabular px-3 py-2.5 align-top font-semibold text-white">{s.tickets}</td>
                 <td className="px-3 py-2.5 align-top">
                   <ul className="grid gap-0.5">
-                    {s.issues.map((x) => (
+                    {s.issues.filter((x) => !cat || catOf.get(x.id) === cat).map((x) => (
                       <li key={x.id} className="text-[12px] text-pf-body">
                         {x.title}
                         {x.count > 1 && <b className="ml-1 text-pf-danger">×{x.count}</b>}
