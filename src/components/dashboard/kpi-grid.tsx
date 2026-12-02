@@ -36,19 +36,28 @@ export function KpiMore({ groups, selected, hrefFor, prevLabel, open }: { groups
         </span>
         <ChevronDown size={16} strokeWidth={1.75} className="text-pf-faint transition-transform group-open:rotate-180" />
       </summary>
-      <div className="grid gap-4 border-t border-pf-border p-4">
-        {groups.map((g) => (
-          <div key={g.title} className="grid gap-2">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-pf-faint">{g.title}</div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
-              {g.tiles.map((tile) => (
-                <KpiTile key={tile.def.key} tile={tile} active={selected === tile.def.key} href={tile.drillable ? hrefFor(selected === tile.def.key ? null : tile.def.key) : undefined} prevLabel={prevLabel} />
-              ))}
-            </div>
-          </div>
-        ))}
+      <div className="border-t border-pf-border p-4">
+        <KpiGroups groups={groups} selected={selected} hrefFor={hrefFor} prevLabel={prevLabel} />
       </div>
     </details>
+  );
+}
+
+/** Các nhóm chỉ số, không có khung thu gọn: dùng trong tab "Chỉ số khác" của trang Thống kê. */
+export function KpiGroups({ groups, selected, hrefFor, prevLabel }: { groups: { title: string; tiles: Tile[] }[]; selected: string | null; hrefFor: HrefFor; prevLabel: string | null }) {
+  return (
+    <div className="grid gap-4">
+      {groups.map((g) => (
+        <div key={g.title} className="grid gap-2">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-pf-faint">{g.title}</div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+            {g.tiles.map((tile) => (
+              <KpiTile key={tile.def.key} tile={tile} active={selected === tile.def.key} href={tile.drillable ? hrefFor(selected === tile.def.key ? null : tile.def.key) : undefined} prevLabel={prevLabel} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -121,21 +130,30 @@ export function MetricGlossary() {
         </span>
         <ChevronDown size={16} strokeWidth={1.75} className="text-pf-faint transition-transform group-open:rotate-180" />
       </summary>
-      <div className="grid gap-5 border-t border-pf-border p-4 lg:grid-cols-2">
-        {(Object.keys(GROUP_TITLES) as MetricGroup[]).map((g) => (
-          <div key={g}>
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-pf-faint">{GROUP_TITLES[g]}</div>
-            <dl className="grid gap-2">
-              {METRICS.filter((m) => m.group === g).map((m) => (
-                <div key={m.key} className="grid gap-0.5 rounded-[12px] border border-pf-border/70 px-3 py-2">
-                  <dt className="text-[12.5px] font-semibold text-white">{m.label}</dt>
-                  <dd className="text-[12px] leading-relaxed text-pf-muted">{m.hint}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
+      <div className="border-t border-pf-border p-4">
+        <GlossaryList />
       </div>
     </details>
+  );
+}
+
+/** Công thức từng chỉ số, theo nhóm. */
+export function GlossaryList() {
+  return (
+    <div className="grid gap-5 lg:grid-cols-2">
+      {(Object.keys(GROUP_TITLES) as MetricGroup[]).map((g) => (
+        <div key={g}>
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-pf-faint">{GROUP_TITLES[g]}</div>
+          <dl className="grid gap-2">
+            {METRICS.filter((m) => m.group === g).map((m) => (
+              <div key={m.key} className="grid gap-0.5 rounded-[12px] border border-pf-border/70 px-3 py-2">
+                <dt className="text-[12.5px] font-semibold text-white">{m.label}</dt>
+                <dd className="text-[12px] leading-relaxed text-pf-muted">{m.hint}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
   );
 }

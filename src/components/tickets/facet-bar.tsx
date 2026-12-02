@@ -49,13 +49,29 @@ export function SearchBox({ initial, placeholder = "Tìm theo tóm tắt, store,
   );
 }
 
+/** Bộ lọc dùng nhiều nhất luôn hiện; các bộ lọc khác nằm sau nút "Thêm bộ lọc" (đang bật thì vẫn hiện ra ngoài). */
+const PRIMARY_FACETS = ["category_issue", "resolution", "mood_label_cx", "attention", "churn_risk", "handler", "triggered_by", "pagefly_plan"];
+
 export function FacetBar({ facets }: { facets: FacetDef[] }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const shown = facets.filter((f) => more || PRIMARY_FACETS.includes(f.key) || f.selected.length > 0);
+  const hidden = facets.length - shown.length;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {facets.map((f) => (
+      {shown.map((f) => (
         <FacetDropdown key={f.key} facet={f} open={open === f.key} onOpen={(v) => setOpen(v ? f.key : null)} />
       ))}
+      {(hidden > 0 || more) && (
+        <button
+          type="button"
+          onClick={() => setMore(!more)}
+          className="inline-flex items-center gap-1 rounded-full border border-dashed border-pf-border-hi px-3 py-1.5 text-[12px] font-semibold text-pf-muted transition-colors hover:border-pf-primary-hi/50 hover:text-pf-text"
+        >
+          {more ? "Thu gọn bộ lọc" : `Thêm bộ lọc (${hidden})`}
+          <ChevronDown size={13} strokeWidth={1.75} className={cx("transition-transform", more && "rotate-180")} />
+        </button>
+      )}
     </div>
   );
 }

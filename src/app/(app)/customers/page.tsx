@@ -134,6 +134,11 @@ async function Customers({ searchParams }: { searchParams: Promise<SearchParams>
 
   // Danh sách
   const seg = typeof sp.seg === "string" ? sp.seg : "all";
+  /** Bộ lọc đang bật từ các khối phân bố (để mở sẵn ô "Lọc theo nhóm khách" và ghi ra đang lọc gì). */
+  const distFilters = [
+    ...(seg in SEGMENTS ? [SEGMENTS[seg as Segment].label] : []),
+    ...(Object.keys(DIMS) as DimKey[]).flatMap((k) => (typeof sp[`d_${k}`] === "string" ? [`${DIMS[k].title}: ${sp[`d_${k}`]}`] : [])),
+  ];
   const search = (typeof sp.q === "string" ? sp.q : "").toLowerCase();
   const kpiKey = typeof sp.kpi === "string" && sp.kpi in KPI_MATCH ? (sp.kpi as KpiKey) : null;
   const dimFilters = (Object.keys(DIMS) as DimKey[]).flatMap((k) => (typeof sp[`d_${k}`] === "string" ? [[k, sp[`d_${k}`] as string] as const] : []));
@@ -220,26 +225,35 @@ async function Customers({ searchParams }: { searchParams: Promise<SearchParams>
         />
       </Panel>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <Panel className="p-4 sm:p-5">
-          <PanelTitle title="Nhóm khách" note="Theo điểm sức khoẻ và tín hiệu" />
-          <BarList items={(Object.keys(SEGMENTS) as Segment[]).map((s) => ({ key: SEGMENTS[s].label, count: segCounts[s], share: customers.length ? segCounts[s] / customers.length : 0 }))} hrefFor={(k) => hrefWith("/customers", sp, { seg: (Object.keys(SEGMENTS) as Segment[]).find((s) => SEGMENTS[s].label === k), kpi: null, page: null }) + LIST_ANCHOR} active={seg in SEGMENTS ? SEGMENTS[seg as Segment].label : undefined} />
-        </Panel>
-        {(Object.keys(DIMS) as DimKey[]).map((k) => {
-          const items = toBuckets(customers, DIMS[k].of);
-          return (
-            <Panel key={k} className="p-4 sm:p-5">
-              <PanelTitle title={DIMS[k].title} />
-              <BarList
-                items={k === "contacts" ? items.sort((a, b) => a.key.localeCompare(b.key, "vi", { numeric: true })) : items}
-                hrefFor={(v) => hrefWith("/customers", sp, { [`d_${k}`]: sp[`d_${k}`] === v ? null : v, page: null }) + LIST_ANCHOR}
-                active={typeof sp[`d_${k}`] === "string" ? (sp[`d_${k}`] as string) : undefined}
-                emptyText={DIMS[k].empty}
-              />
-            </Panel>
-          );
-        })}
-      </div>
+      <details className="group rounded-[20px] border border-pf-border bg-pf-card/50" open={distFilters.length > 0}>
+        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="text-[13px] font-semibold text-white">
+            Lọc theo nhóm khách <span className="font-normal text-pf-muted">· {(Object.keys(DIMS) as DimKey[]).length + 1} cách chia: nhóm sức khoẻ, plan, quốc gia, thời gian dùng app… Bấm một dòng để lọc danh sách.</span>
+            {distFilters.length > 0 && <span className="ml-2 font-semibold text-pf-violet">Đang lọc: {distFilters.join(" · ")}</span>}
+          </span>
+          <ChevronDown size={16} strokeWidth={1.75} className="text-pf-faint transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="grid gap-3 border-t border-pf-border p-4 md:grid-cols-2 xl:grid-cols-3">
+          <Panel className="p-4 sm:p-5">
+            <PanelTitle title="Nhóm khách" note="Theo điểm sức khoẻ và tín hiệu" />
+            <BarList items={(Object.keys(SEGMENTS) as Segment[]).map((s) => ({ key: SEGMENTS[s].label, count: segCounts[s], share: customers.length ? segCounts[s] / customers.length : 0 }))} hrefFor={(k) => hrefWith("/customers", sp, { seg: (Object.keys(SEGMENTS) as Segment[]).find((s) => SEGMENTS[s].label === k), kpi: null, page: null }) + LIST_ANCHOR} active={seg in SEGMENTS ? SEGMENTS[seg as Segment].label : undefined} />
+          </Panel>
+          {(Object.keys(DIMS) as DimKey[]).map((k) => {
+            const items = toBuckets(customers, DIMS[k].of);
+            return (
+              <Panel key={k} className="p-4 sm:p-5">
+                <PanelTitle title={DIMS[k].title} />
+                <BarList
+                  items={k === "contacts" ? items.sort((a, b) => a.key.localeCompare(b.key, "vi", { numeric: true })) : items}
+                  hrefFor={(v) => hrefWith("/customers", sp, { [`d_${k}`]: sp[`d_${k}`] === v ? null : v, page: null }) + LIST_ANCHOR}
+                  active={typeof sp[`d_${k}`] === "string" ? (sp[`d_${k}`] as string) : undefined}
+                  emptyText={DIMS[k].empty}
+                />
+              </Panel>
+            );
+          })}
+        </div>
+      </details>
 
       {/* Điểm neo: bấm ô KPI / biểu đồ → cuộn tới đây (bản tính doanh thu nếu có, rồi danh sách). */}
       <div id="danh-sach-khach" className="-mb-5 scroll-mt-4" />

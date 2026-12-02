@@ -7,21 +7,19 @@ import { inPeriod, periodLabel, selectTickets, type Period, type Query } from "@
 import { addDays, diffDays } from "@/lib/data/parse";
 import { feedbackText, isFeedback } from "@/lib/data/category";
 
-/** Ô KPI chính theo từng tab, mỗi mảng là một hàng (4–5 ô). */
+/**
+ * Ô KPI chính theo từng tab, mỗi mảng là một hàng (4 ô). Chỉ giữ 8 ô trả lời 2 câu hỏi:
+ * "khối lượng và kết quả thế nào" (hàng 1) và "khách có vui, có rủi ro, có cơ hội không" (hàng 2).
+ * Các chỉ số còn lại vẫn đủ ở tab "Chỉ số khác" của phần Đào sâu.
+ */
 export const MAIN_TILES: Record<Query["cat"], string[][]> = {
   all: [
-    ["total", "stores", "issue", "feedback"],
-    ["improve", "fl_self", "ts_handled", "dev_needed"],
-    ["refund", "unresolved_shift", "waiting_customer", "resolved_rate"],
-    ["first_reply_median", "handle_fl", "csat_avg", "solution_bad"],
-    ["angry", "churn", "upsell", "review_missed"],
+    ["total", "stores", "issue", "resolved_rate"],
+    ["first_reply_median", "csat_avg", "churn", "upsell"],
   ],
   Issue: [
-    ["issue", "stores", "fl_self", "ts_handled"],
-    ["dev_needed", "refund", "dev_note", "unresolved_shift"],
-    ["waiting_customer", "solution_bad", "resolved_rate", "first_reply_median"],
-    ["handle_fl", "handle_ts", "csat_avg", "max_reply"],
-    ["angry", "churn", "upsell", "review_missed"],
+    ["issue", "stores", "fl_self", "dev_needed"],
+    ["resolved_rate", "first_reply_median", "churn", "angry"],
   ],
   Feedback: [
     ["feedback", "stores", "upsell", "churn"],
