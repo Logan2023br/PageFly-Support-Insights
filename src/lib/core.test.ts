@@ -415,3 +415,24 @@ describe("insight pack facts theo khoảng tuỳ chọn", async () => {
     expect(b.facts["breakdown:repeat_issues"]?.label ?? "Issue lặp lại nhiều nhất (4 tuần)").toContain("4 tuần");
   });
 });
+
+describe("tag Dev đã gỡ = đã fix", () => {
+  const header = ["session_id", "recap_at_vn", "resolution", "role_pic", "issues_all", "dev_tag", "dev_tag_status"];
+  const row = (id: string, resolution: string, tag: string, status: string) => [id, "2026-11-04 10:00", resolution, "FL, TS", "Bug: Lỗi publish [đợi dev] | Style: Banner [xong]", tag, status];
+  it("Dev tag removed / Dev issue resolved → Đã resolved, giữ resolution gốc", () => {
+    const { tickets } = normalizeRows(header, [
+      row("s1", "Đợi dev check", "yes", "Dev tag removed, no Dev note found"),
+      row("s2", "Đợi TS check", "yes", "Dev issue resolved at: 04/11 17:22 | Total time to fix: 2m"),
+      row("s3", "Đợi dev check", "yes", "Dev tag set, no Dev note found"),
+    ]);
+    const [a, b, c] = ["s1", "s2", "s3"].map((id) => tickets.find((t) => t.session_id === id)!);
+    expect(a.resolution).toBe("Đã resolved");
+    expect(a.derived.resolved && a.derived.devFixed).toBe(true);
+    expect(a.derived.resolutionBeforeFix).toBe("Đợi dev check");
+    expect(a.derived.issues.every((i) => i.status === "xong")).toBe(true);
+    expect(a.derived.handler).toBe("Dev");
+    expect(b.resolution).toBe("Đã resolved");
+    expect(c.resolution).toBe("Đợi dev check");
+    expect(c.derived.devFixed).toBe(false);
+  });
+});

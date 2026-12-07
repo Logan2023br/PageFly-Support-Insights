@@ -71,6 +71,8 @@ export interface Ticket {
   time_pic_max_reply: number | null;
   root_cause: string | null;
   resolution: string | null;
+  dev_tag: boolean | null;
+  dev_tag_status: string | null;
   feedback_cx_solution: string | null;
   review_verdict: string | null;
   review_pic: string | null;
@@ -101,6 +103,10 @@ export interface Ticket {
     firstReplySec: number | null;
     supportWaitSec: number | null;
     resolved: boolean;
+    /** Tag Dev đã được gỡ (dev_tag_status = "Dev tag removed…" / "Dev issue resolved…"): Dev/TS đã fix xong. */
+    devFixed: boolean;
+    /** resolution gốc trên sheet trước khi web đổi thành "Đã resolved" vì devFixed (null nếu không đổi). */
+    resolutionBeforeFix: string | null;
     moodStart: Mood | null;
     moodEnd: Mood | null;
     moodWorsened: boolean;

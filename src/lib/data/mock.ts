@@ -256,6 +256,8 @@ export function generateMockSheet(days = 120, now = Date.now()): { header: strin
         time_pic_max_reply: fmtDur(maxReply),
         root_cause: refund ? "do khách không dùng được app" : spec ? pick(r, spec.roots) : cat === "Feedback" ? "góp ý sản phẩm" : "nhu cầu tính năng",
         resolution,
+        dev_tag: needDev ? "yes" : "no",
+        dev_tag_status: needDev ? (resolved ? "Dev tag removed, no Dev note found" : "Dev tag set, no Dev note found") : "",
         feedback_cx_solution: resolved ? (moodEnd === "Angry" ? "Tệ" : "Good") : r() < 0.5 ? "Chưa fix cần kiểm tra lại" : "Chưa phản hồi",
         review_verdict: happy && !store.reviewed ? "RIPE" : churn ? "DO_NOT_ASK" : "NOT_YET",
         review_pic:

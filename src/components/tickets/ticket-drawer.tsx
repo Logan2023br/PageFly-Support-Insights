@@ -21,6 +21,11 @@ export function TicketDrawer({ t, closeHref, related }: { t: Ticket; closeHref: 
               {t.category_issue && <Badge>{t.category_issue}</Badge>}
               {t.priority && <TicketCell t={t} field="priority" />}
               <Badge tone="violet">{HANDLER[t.derived.handler]}</Badge>
+              {t.derived.devFixed && (
+                <Badge tone="success" title={`${t.dev_tag_status ?? ""}${t.derived.resolutionBeforeFix ? ` · trên sheet ghi: ${t.derived.resolutionBeforeFix}` : ""}`}>
+                  Dev đã fix
+                </Badge>
+              )}
               {t.churn_risk && <Badge tone="danger">Churn risk</Badge>}
               {t.feedback_form && <Badge tone="danger">Feedback form</Badge>}
             </div>

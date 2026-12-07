@@ -395,6 +395,22 @@ export const FIELDS: readonly FieldDef[] = [
     example: "Yes",
   },
   {
+    key: "dev_tag",
+    label: "Có tag Dev",
+    group: "handling",
+    kind: "bool",
+    description: "Ticket từng được gắn tag Dev trên Crisp (cần Dev hoặc TS kiểm tra): yes / no.",
+    example: "yes",
+  },
+  {
+    key: "dev_tag_status",
+    label: "Trạng thái tag Dev",
+    group: "handling",
+    kind: "text",
+    description: "Tag Dev đã gỡ hay chưa. Bắt đầu bằng \"Dev tag removed\" hoặc \"Dev issue resolved\" = Dev/TS đã fix xong, web tự coi ticket là Đã resolved. \"Dev tag set\" = vẫn đang chờ.",
+    example: "Dev tag removed, no Dev note found",
+  },
+  {
     key: "name_pic",
     label: "PIC",
     group: "handling",
