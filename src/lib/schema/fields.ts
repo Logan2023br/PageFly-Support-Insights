@@ -407,7 +407,7 @@ export const FIELDS: readonly FieldDef[] = [
     label: "Trạng thái tag Dev",
     group: "handling",
     kind: "text",
-    description: "Tag Dev đã gỡ hay chưa. Bắt đầu bằng \"Dev tag removed\" hoặc \"Dev issue resolved\" = Dev/TS đã fix xong, web tự coi ticket là Đã resolved. \"Dev tag set\" = vẫn đang chờ.",
+    description: "Tag Dev đã gỡ hay chưa. Bắt đầu bằng \"Dev tag removed\" hoặc \"Dev issue resolved\" = Dev/TS đã fix xong: web hiện kết quả xử lý thành \"<giá trị gốc> · Resolved\" (vd Đợi TS check · Resolved) và tính là đã resolved; sheet giữ nguyên. \"Dev tag set\" = vẫn đang chờ.",
     example: "Dev tag removed, no Dev note found",
   },
   {

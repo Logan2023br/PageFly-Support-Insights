@@ -48,6 +48,8 @@ export function mapHeaders(header: string[]): HeaderMap {
 }
 
 /** dev_tag_status cho biết tag Dev đã gỡ (đã fix): "Dev tag removed…" hoặc "Dev issue resolved at…". */
+/** Hậu tố gắn sau resolution gốc khi tag Dev đã gỡ, vd "Đợi TS check · Resolved". */
+export const DEV_FIXED_SUFFIX = " · Resolved";
 export const isDevFixed = (status: string | null | undefined): boolean => /^\s*dev (tag removed|issue resolved)/i.test(status ?? "");
 
 /** Tách issues_all ("Category: tóm tắt [trạng thái] | ...") thành từng issue; thiếu thì dùng category_issue + issue_summary. */
@@ -315,11 +317,11 @@ export function normalizeRows(header: string[], rows: string[][]): {
     if (!t.mood_label_cx && moodEnd) t.mood_label_cx = moodEnd;
 
     const hasDev = roles.includes("Dev") || t.resolution === "Đợi dev check" || t.resolution === "Ticket cần dev note" || t.team_owner === "Dev" || t.dev_tag === true;
-    // Tag Dev đã gỡ = Dev/TS đã fix. Recap Tool cập nhật cột này về sau (cả ngày hôm sau), nên ticket đang
-    // Đợi dev / Đợi TS / Chờ khách… tự chuyển thành Đã resolved; resolution gốc giữ trong derived.
+    // Tag Dev đã gỡ = Dev/TS đã fix. Recap Tool cập nhật cột này về sau (cả ngày hôm sau). Sheet giữ nguyên;
+    // web hiện "Đợi TS check · Resolved" (resolution gốc + Resolved) và tính ticket là đã resolved.
     const devFixed = isDevFixed(t.dev_tag_status);
     const resolutionBeforeFix = devFixed && t.resolution !== "Đã resolved" ? t.resolution : null;
-    if (devFixed) t.resolution = "Đã resolved";
+    if (devFixed) t.resolution = resolutionBeforeFix ? `${resolutionBeforeFix}${DEV_FIXED_SUFFIX}` : "Đã resolved";
     const hasTs = roles.includes("TS") || t.escalated === true;
     const handler: Handler = hasDev ? "Dev" : hasTs ? "TS" : "FL";
 
@@ -347,7 +349,7 @@ export function normalizeRows(header: string[], rows: string[][]): {
       roles,
       firstReplySec,
       supportWaitSec,
-      resolved: t.resolution === "Đã resolved",
+      resolved: devFixed || t.resolution === "Đã resolved",
       devFixed,
       resolutionBeforeFix,
       moodStart,

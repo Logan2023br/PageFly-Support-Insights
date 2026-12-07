@@ -9,7 +9,7 @@ export const CAT_TONE: Record<string, BadgeTone> = { Feedback: "neutral", Issue:
 
 export function resolutionTone(r: string | null): BadgeTone {
   if (!r) return "neutral";
-  if (r === "Đã resolved") return "success";
+  if (r === "Đã resolved" || r.endsWith(" · Resolved")) return "success";
   if (r.startsWith("Hết ca")) return "danger";
   return "warn";
 }

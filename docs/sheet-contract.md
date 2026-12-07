@@ -67,7 +67,7 @@ Tổng cộng **63 trường**.
 |---|---|---|---|---|
 | `escalated` | Chuyển TS | `Yes` / `No` | vd. `Yes` | Có chuyển sang TS không: Yes / No. |
 | `dev_tag` | Có tag Dev | `Yes` / `No` | vd. `yes` | Ticket từng được gắn tag Dev trên Crisp (cần Dev hoặc TS kiểm tra): yes / no. |
-| `dev_tag_status` | Trạng thái tag Dev | Chữ | vd. `Dev tag removed, no Dev note found` | Tag Dev đã gỡ hay chưa. Bắt đầu bằng "Dev tag removed" hoặc "Dev issue resolved" = Dev/TS đã fix xong, web tự coi ticket là Đã resolved. "Dev tag set" = vẫn đang chờ. |
+| `dev_tag_status` | Trạng thái tag Dev | Chữ | vd. `Dev tag removed, no Dev note found` | Tag Dev đã gỡ hay chưa. Bắt đầu bằng "Dev tag removed" hoặc "Dev issue resolved" = Dev/TS đã fix xong: web hiện kết quả xử lý thành "<giá trị gốc> · Resolved" (vd Đợi TS check · Resolved) và tính là đã resolved; sheet giữ nguyên. "Dev tag set" = vẫn đang chờ. |
 | `name_pic` | PIC | Nhiều giá trị, ngăn bằng dấu phẩy | vd. `Eli, Hew` | Tên người handle, nhiều người ngăn bằng dấu phẩy. |
 | `role_pic` | Vai trò PIC | Nhiều giá trị, ngăn bằng dấu phẩy | `FL`, `TS`, `Dev` | Bộ phận người handle (FL, TS, Dev), có thể kết hợp. |
 | `time_cx_contact` | Khách contact lúc | Ngày giờ VN (`2026-09-14 10:49` hoặc `12:23 13/04/2026`) | vd. `12:23 13/04/2026` | Thời điểm khách gửi tin đầu tiên. |

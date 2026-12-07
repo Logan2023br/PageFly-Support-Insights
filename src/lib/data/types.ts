@@ -105,7 +105,7 @@ export interface Ticket {
     resolved: boolean;
     /** Tag Dev đã được gỡ (dev_tag_status = "Dev tag removed…" / "Dev issue resolved…"): Dev/TS đã fix xong. */
     devFixed: boolean;
-    /** resolution gốc trên sheet trước khi web đổi thành "Đã resolved" vì devFixed (null nếu không đổi). */
+    /** resolution gốc trên sheet khi devFixed (web hiện "<gốc> · Resolved"); null nếu sheet đã ghi Đã resolved hoặc không có tag Dev đã gỡ. */
     resolutionBeforeFix: string | null;
     moodStart: Mood | null;
     moodEnd: Mood | null;
